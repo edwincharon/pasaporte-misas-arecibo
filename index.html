@@ -23,6 +23,11 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0;text-wrap:b
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+html{background:light-dark(#E6DDC6,#070C16)}
+body{max-width:480px;margin:0 auto;min-height:100vh;box-shadow:0 0 40px rgba(0,0,0,.12)}
+main{max-width:480px}
+nav.tabs{left:50%;right:auto;width:100%;max-width:480px;transform:translateX(-50%)}
+.sheet .pane{max-width:480px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -38,7 +43,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 </style>
 <header class="top">
 <img id="escudo" alt="Escudo de la Diócesis de Arecibo">
-<div><h1>PASAPORTE DE MISAS</h1><p id="saludo">Año de catequesis · 2027</p></div>
+<div><h1>PASAPORTE DE MISAS</h1><p id="saludo">Año de Catequesis · 2027</p></div>
 </header>
 
 <main>
@@ -236,7 +241,7 @@ function render(){
   const nom=(st.perfil.nombre||'').trim();
   $('#coverTitle').textContent=nom?'¡Hola, '+nom+'!':'¡Bienvenido, peregrino!';
   $('#coverText').textContent=tot?'Llevas '+tot+(tot===1?' sello':' sellos')+' en total. ¡Sigue caminando con Jesús!':'Cada vez que vayas a misa, pide el código o escanea el QR y gana tu sello.';
-  $('#saludo').textContent=nom?nom+' · '+(st.perfil.grupo||'Catequesis 2027'):'Año de catequesis · 2027';
+  $('#saludo').textContent=nom?nom+' · '+(st.perfil.grupo||'Catequesis 2027'):'Año de Catequesis · 2027';
   const t=today(),nx=ITEMS.filter(i=>i.f>=t&&!st.sellos[i.id]).sort((a,b)=>a.f.localeCompare(b.f))[0];
   $('#next').innerHTML=nx?`<div class="next" style="--lc:${COL[nx.c][0]}"><span class="k">${esc(fecha(nx.f)).toUpperCase()} · ${COL[nx.c][1]}</span><h3>${esc(nx.n)}</h3><span class="hint">${esc(nx.s)}</span><div><button class="btn" data-open="${nx.id}">Sellar esta misa</button></div></div>`:'<p class="hint">¡Completaste todas las celebraciones del año!</p>';
   const T=[['Navidad','w'],['Tiempo Ordinario','g'],['Cuaresma','p'],['Semana Santa','r'],['Pascua','w'],['Adviento','p']];
