@@ -409,7 +409,7 @@ function render(){
   const t=today(),nx=ITEMS.filter(i=>i.f>=t&&!st.sellos[i.id]).sort((a,b)=>a.f.localeCompare(b.f))[0];
   $('#next').innerHTML=nx?`<div class="next" style="--lc:${COL[nx.c][0]}"><span class="k">${esc(fecha(nx.f)).toUpperCase()} · ${COL[nx.c][1]}</span><h3>${esc(nx.n)}</h3><span class="hint">${esc(nx.s)}</span>${EV[nx.id]?`<span class="ev">Evangelio: ${esc(EV[nx.id])}</span>`:''}<div><button class="btn" data-open="${nx.id}">Sellar esta misa</button></div></div>`:'<p class="hint">¡Completaste todas las celebraciones del año!</p>';
   const T=[['Navidad','w'],['Tiempo Ordinario','g'],['Cuaresma','p'],['Semana Santa','r'],['Pascua','w'],['Adviento','p']];
-  $('#bars').innerHTML=T.map(([s,c])=>{const L=doms.filter(i=>i.s===s),k=L.filter(i=>st.sellos[i.id]).length;return L.length?`<div class="bar" style="--lc:${COL[c][0]}"><span>${s}</span><i><span style="width:${(100*k/L.length).toFixed(0)}%"></span></i><em>${k} / ${L.length}</em></div>`:''}).join('');
+  $('#bars').innerHTML=T.map(([s,c])=>{const L=doms.filter(i=>i.s===s),k=L.filter(i=>st.sellos[i.id]).length;return L.length?`<div class="bar" style="--lc:${COL[c][0]}"><span>${s}</span><i><span style="width:${(100*k/L.length).toFixed(0)}%"></span></i><em>${k} / ${L.length}</em></div>`:''}).join('')+(()=>{const k=Math.min(Object.keys(st.talleres||{}).length,11);return `<div class="bar" style="--lc:#C9A227"><span>Taller Vocacional</span><i><span style="width:${(100*k/11).toFixed(0)}%"></span></i><em>${k} / 11</em></div>`})();
   lista();
 }
 
