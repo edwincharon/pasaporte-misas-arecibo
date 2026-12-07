@@ -118,6 +118,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 </div></div>
 <div class="sec"><h2>Talleres Vocacionales</h2><div class="gbox">
 <p class="hint" style="margin:0">Hay un Taller Vocacional cada mes. ¿Fuiste? Pide el código o escanea el QR del responsable del taller y recibe tu certificado.</p>
+<div id="tallerMes"></div>
 <div id="tallerList"></div>
 <form class="form" id="tlForm"><label>Código del taller<input id="tlCode" maxlength="5" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-size:20px"></label><button class="btn" type="submit">Registrar taller</button><p class="hint" id="tlMsg"></p></form>
 </div></div>
@@ -363,6 +364,7 @@ nav.tabs svg{width:22px;height:22px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="firebase-config.js"></script>
+<script src="talleres.js"></script>
 <script>
 {
 const EV={"d20270103":"Jn 1,1-18","d20270110":"Mc 1,7-11","d20270117":"Jn 1,35-42","d20270124":"Mc 1,14-20","d20270131":"Mc 1,21-28","d20270207":"Mc 1,29-39","d20270214":"Mc 1,12-15","d20270221":"Mc 9,2-10","d20270228":"Jn 2,13-25","d20270307":"Jn 3,14-21","d20270314":"Jn 12,20-33","d20270321":"Mc 14,1–15,47","d20270328":"Jn 20,1-9","d20270404":"Jn 20,19-31","d20270411":"Lc 24,35-48","d20270418":"Jn 10,11-18","d20270425":"Jn 15,1-8","d20270502":"Jn 15,9-17","d20270509":"Mc 16,15-20","d20270516":"Jn 20,19-23","d20270523":"Mt 28,16-20","d20270530":"Mc 14,12-16.22-26","d20270606":"Mc 3,20-35","d20270613":"Mc 4,26-34","d20270620":"Mc 4,35-41","d20270627":"Mc 5,21-43","d20270704":"Mc 6,1-6","d20270711":"Mc 6,7-13","d20270718":"Mc 6,30-34","d20270725":"Jn 6,1-15","d20270801":"Jn 6,24-35","d20270808":"Jn 6,41-51","d20270815":"Lc 1,39-56","d20270822":"Jn 6,60-69","d20270829":"Mc 7,1-8.14-15.21-23","d20270905":"Mc 7,31-37","d20270912":"Mc 8,27-35","d20270919":"Mc 9,30-37","d20270926":"Mc 9,38-43.45.47-48","d20271003":"Mc 10,2-16","d20271010":"Mc 10,17-30","d20271017":"Mc 10,35-45","d20271024":"Mc 10,46-52","d20271031":"Mc 12,28-34","d20271107":"Mc 12,38-44","d20271114":"Mc 13,24-32","d20271121":"Jn 18,33b-37","d20271128":"Lc 21,25-28.34-36","d20271205":"Lc 3,1-6","d20271212":"Lc 3,10-18","d20271219":"Lc 1,39-45","d20271226":"Lc 2,41-52","s20270321":"Mc 14,1–15,47","s20270322":"Jn 12,1-11","s20270323":"Jn 13,21-33.36-38","s20270324":"Mt 26,14-25","s20270325":"Jn 13,1-15","s20270326":"Jn 18,1–19,42","s20270327":"Mc 16,1-7","s20270328":"Jn 20,1-9","o20270101":"Lc 2,16-21","o20270106":"Mt 2,1-12","o20270509":"Mc 16,15-20","o20270815":"Lc 1,39-56","o20271101":"Mt 5,1-12a","o20271208":"Lc 1,26-38","o20271225":"Jn 1,1-18","a20271216":"Lc 7,24-30","a20271217":"Mt 1,1-17","a20271218":"Mt 1,18-24","a20271219":"Lc 1,39-45","a20271220":"Lc 1,26-38","a20271221":"Lc 1,39-45","a20271222":"Lc 1,46-56","a20271223":"Lc 1,57-66","a20271224":"Lc 1,67-79"};
@@ -435,7 +437,16 @@ function lista(){
 const hoyId=()=>{const d=new Date();return 'v'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')};
 const vMes=id=>{const m=MES[+id.slice(5,7)-1];return m[0].toUpperCase()+m.slice(1)+' de '+id.slice(1,5)};
 const vFecha=(id,t)=>{if(t){const d=new Date(t);return d.getDate()+' de '+MES[d.getMonth()]+' de '+d.getFullYear()}return vMes(id)};
-function talleresUI(){const T=st.talleres||{},L=Object.keys(T).sort().reverse();
+function tallerMesUI(){const TA=window.TALLERES||{},d=new Date(),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),id='v'+ym.replace('-',''),T=st.talleres||{};
+  const fmt=k=>{const t=TA[k]||{},nm=MES[+k.slice(5,7)-1];let h='';if(t.fecha){const x=pd(t.fecha);h=`${DIA[x.getDay()]} ${x.getDate()} de ${nm}`+(t.hora?' · '+esc(t.hora):'')}else h='Fecha por anunciar';return h+(t.lugar?`<br><span class="hint">${esc(t.lugar)}</span>`:'')};
+  const cap=k=>{const m=MES[+k.slice(5,7)-1];return m[0].toUpperCase()+m.slice(1)};
+  let h='';
+  if(TA[ym]){h=`<div class="bar" style="display:block;border-left:4px solid #C9A227;padding:8px 12px;background:var(--card);border-radius:10px"><b style="color:var(--navy)">TALLER DE ${cap(ym).toUpperCase()}</b><br>${fmt(ym)}${T[id]?'<br><span class="ok1">✓ Ya registraste el taller de este mes</span>':''}</div>`}
+  else if(ym==='2027-07')h='<p class="hint" style="margin:0">En Julio no hay Taller Vocacional.</p>';
+  const prox=Object.keys(TA).filter(k=>k>ym).sort();
+  if(prox.length)h+=`<details class="bk" style="margin-top:8px"><summary>PRÓXIMOS TALLERES</summary>${prox.map(k=>`<div class="kidrow" style="grid-template-columns:90px minmax(0,1fr)"><b>${cap(k)}</b><span>${fmt(k)}</span></div>`).join('')}</details>`;
+  $('#tallerMes').innerHTML=h}
+function talleresUI(){tallerMesUI();const T=st.talleres||{},L=Object.keys(T).sort().reverse();
   $('#tallerList').innerHTML=L.length?L.map(id=>`<div class="kidrow" style="grid-template-columns:minmax(0,1fr) auto"><span><b>Taller Vocacional</b><br><span class="hint">${esc(vFecha(id,T[id].t))}${T[id].l?' · '+esc(T[id].l):''}</span></span><button class="btn ghost" type="button" data-tcert="${id}" style="min-height:40px;padding:6px 12px">Certificado</button></div>`).join(''):''}
 $('#tallerList').addEventListener('click',e=>{const b=e.target.closest('[data-tcert]');if(b)hacerCert('voc',b.dataset.tcert)});
 $('#tlForm').onsubmit=e=>{e.preventDefault();if(!CHK[hoyId()]){$('#tlMsg').textContent=hoyId()==='v202707'?'En Julio no hay Taller Vocacional.':'Los talleres vocacionales empiezan en enero de 2027.';return}abrirTaller(hoyId(),$('#tlCode').value.trim().toUpperCase(),true)};
