@@ -8,12 +8,26 @@ Funciona en cualquier celular y se puede instalar en la pantalla de inicio, sin 
 - `manifest.webmanifest` y los íconos: permiten instalarla como app.
 - `sw.js`: hace que funcione sin conexión después de la primera visita.
 
-## Frase secreta y PIN
-Ya vienen configurados (PIN del catequista: el que acordaste). Si algún día quieres cambiarlos, están en estas dos líneas de `index.html`:
-- `const SECRET='PASAPORTE-ARECIBO-2027';` → una frase secreta propia. De ella salen los códigos de cada misa.
-- `const PIN='2027';` → el PIN del modo catequista.
+## Modo catequista con cuentas (Firebase)
+Cada catequista o sacerdote crea su cuenta (nombre, teléfono, correo, contraseña y código de invitación) y recibe un PIN único de 6 números.
+La frase que genera los códigos de las misas está guardada en Firebase, no en esta página.
 
-Si cambias la frase secreta después de empezar, los códigos cambian, pero los sellos ya ganados se conservan.
+### Configurar Firebase (una sola vez)
+1. Entra a https://console.firebase.google.com con tu cuenta de Google y crea un proyecto (por ejemplo, `pasaporte-misas`). Google Analytics no hace falta.
+2. **Authentication** → Comenzar → Método de acceso → activa **Correo electrónico/contraseña**.
+3. **Authentication** → Configuración → **Dominios autorizados** → añade `edwincharon.github.io`.
+4. **Firestore Database** → Crear base de datos → modo de producción → ubicación `us-east1` (o la más cercana).
+5. **Firestore** → pestaña **Reglas** → borra lo que hay, pega el contenido de `firestore.rules` y publica.
+6. **Firestore** → pestaña **Datos** → crea la colección `config` con dos documentos:
+   - Documento `invitacion` con el campo `codigo` (texto) = tu código de invitación.
+   - Documento `secreto` con el campo `frase` (texto) = la frase secreta.
+   (Los valores están en el archivo privado que te entregó Claude. No los subas a GitHub.)
+7. **Configuración del proyecto** (engranaje) → Tus apps → icono `</>` (Web) → registra la app → copia el objeto `firebaseConfig` y pégalo en `firebase-config.js` en lugar de `null`.
+
+### Ver y administrar cuentas
+En Firestore → `catequistas` verás cada cuenta con su nombre, teléfono, correo, rol y PIN.
+Para quitar a alguien: borra su documento ahí y su usuario en Authentication.
+Para cambiar el código de invitación: edita `config/invitacion` → `codigo`.
 
 ## Publicar en GitHub Pages
 1. Crea un repositorio nuevo (por ejemplo, `pasaporte-misas`) y sube estos archivos.
@@ -23,10 +37,10 @@ Si cambias la frase secreta después de empezar, los códigos cambian, pero los 
 
 ## Cómo se usa
 - **Niños**: abren la app, escriben sus datos en Inicio y la instalan (Compartir → "Añadir a pantalla de inicio" en iPhone; menú ⋮ → "Instalar app" en Android).
-- **Al final de cada misa**: el catequista abre Catequista, entra con el PIN, elige la celebración y muestra el QR o dice el código de 4 letras. El niño escanea el QR con la cámara o escribe el código en su pasaporte.
+- **Al final de cada misa**: el catequista abre Catequista, entra con su PIN, elige la celebración y muestra el QR o dice el código de 5 letras. El niño escanea el QR con la cámara o escribe el código en su pasaporte.
 - **Copia de seguridad**: los sellos se guardan en el teléfono. En Inicio → Copia de seguridad el niño puede copiar un código para restaurarlos en otro teléfono.
 
 ## Límites de esta versión
-- Los sellos viven en cada teléfono: el catequista no ve un listado de su grupo. Para eso hace falta una base de datos (por ejemplo, Firebase o Supabase) y cuentas.
-- La frase secreta está dentro del código de la página; alguien con conocimientos podría encontrarla. Para una catequesis es suficiente; para algo más estricto, los códigos deben validarse en un servidor.
+- Los sellos de los niños viven en cada teléfono: el catequista todavía no ve un listado de su grupo.
+- La página guarda solo una huella de cada código para comprobarlo; alguien con muchos conocimientos podría intentar adivinarlos. Para una catequesis es suficiente.
 - Datos de menores: pide solo nombre y grupo, con permiso de los padres, y consulta las normas de la diócesis.
