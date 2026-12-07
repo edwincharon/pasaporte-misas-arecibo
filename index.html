@@ -555,7 +555,7 @@ $('#catReg').onsubmit=async e=>{e.preventDefault();const M=t=>$('#regMsg').textC
   catch(err){try{await cred.user.delete()}catch(_){}registrando=false;M('El código de invitación no es válido. Pídeselo a la coordinación de catequesis.');return}
   registrando=false;perfilCat={nombre,pin};$('#rgPass').value='';abrirPin(true)};
 $('#catPin').onsubmit=async e=>{e.preventDefault();
-  if(!perfilCat||$('#pin').value!==perfilCat.pin){$('#pinMsg').textContent='PIN incorrecto.';return}
+  if(!perfilCat||$('#pin').value.replace(/\D/g,'')!==String(perfilCat.pin)){$('#pinMsg').textContent=$('#pin').value.trim()?'PIN incorrecto.':'Escribe tu PIN de 6 números.';return}
   try{if(!secreto){const d=await db.doc('config/secreto').get();secreto=d.exists?d.data().frase:null}}catch(err){}
   if(!secreto){$('#pinMsg').textContent='No se pudieron cargar los códigos. Avisa a la coordinación.';return}
   $('#panelHola').textContent=(perfilCat.nombre||'')+' · '+(perfilCat.rol||'Catequista');showCat('catPanel');showCode();cargarGrupos()};
