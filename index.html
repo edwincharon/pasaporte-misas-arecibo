@@ -130,12 +130,19 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 <p class="hint" id="perfilOk" hidden>¡Guardado!</p>
 </form>
 <button class="btn ghost" type="button" id="kidDel" hidden>Quitar este pasaporte de este teléfono</button>
-<details class="bk"><summary>Copia de seguridad</summary>
-<p class="hint">Los sellos se guardan en este teléfono. Copia este código y guárdalo para no perderlos si cambias de teléfono. Incluye todos los pasaportes de este teléfono.</p>
-<button class="btn ghost" id="bkCopy" type="button">Copiar mi copia de seguridad</button>
-<label>Restaurar desde un código<textarea id="bkIn" rows="3"></textarea></label>
-<button class="btn ghost" id="bkLoad" type="button">Restaurar</button>
-<p class="hint" id="bkMsg"></p>
+<details class="bk"><summary>COPIA DE SEGURIDAD</summary>
+<div class="form">
+<p class="hint" style="margin:0">Los sellos se guardan solo en este teléfono. Haz una copia de seguridad para no perderlos si cambias o pierdes el teléfono. Incluye todos los pasaportes de este teléfono.</p>
+<h4 class="bkh">1. Guardar mi copia</h4>
+<button class="btn" id="bkFile" type="button">Descargar archivo de respaldo</button>
+<button class="btn ghost" id="bkCopy" type="button">Copiar código de respaldo</button>
+<p class="hint" style="margin:0">Guarda el archivo o el código en tus notas, en tu correo o envíaselo a tus padres.</p>
+<h4 class="bkh">2. Recuperar en otro teléfono</h4>
+<input id="bkFileIn" type="file" accept=".txt,text/plain" hidden><button class="btn ghost" id="bkFilePick" type="button">Abrir archivo de respaldo</button>
+<label>O pega aquí el código de respaldo<textarea id="bkIn" rows="3" autocomplete="off"></textarea></label>
+<button class="btn ghost" id="bkLoad" type="button">Recuperar mis sellos</button>
+<p class="hint" id="bkMsg" role="status"></p>
+</div>
 </details>
 </div>
 </section>
@@ -249,7 +256,7 @@ ven al menos espiritualmente a mi corazón. Amén.</p></div></details>
 .code{font:800 40px/1 Fraunces,serif;letter-spacing:6px;color:var(--red)}
 #qr{background:#fff;padding:10px;border-radius:8px}
 .bk{margin-top:16px}.bk summary{font-weight:800;color:var(--navy);min-height:44px;cursor:pointer}
-.bk>*:not(summary){margin-top:10px}
+.bk>.form{margin-top:10px}.bkh{font-size:15px;color:var(--navy);margin:8px 0 0}.bk summary{letter-spacing:.02em}
 </style>
 <section class="view" id="v-catequista">
 <h2 style="font-size:22px;color:var(--navy);margin-bottom:6px">MODO RESPONSABLE</h2>
@@ -478,8 +485,15 @@ $('#parList').innerHTML=PL.map(x=>`<option value="${esc(x)}">`).join('');
 {let h='',tw='';for(const[t,n,tel]of PAR){if(t!==tw){tw=t;h+=`<div class="town">${esc(t.toUpperCase())}</div>`}h+=`<div class="par"><span>${esc(n)}<br><span class="hint">${esc(tel)}</span></span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n+', '+t+', Puerto Rico')}">Ver mapa</a></div>`}
 $('#parrs').innerHTML='<p class="hint">Toca «Ver mapa» para llegar a cada parroquia.</p>'+h}
 $('#perfil').onsubmit=e=>{e.preventDefault();['nombre','grupo','parroquia','catequista'].forEach(k=>st.perfil[k]=$('#p'+k[0].toUpperCase()+k.slice(1)).value.trim());save();render();syncKid();const ok=$('#perfilOk');ok.hidden=false;setTimeout(()=>ok.hidden=true,1800)};
-$('#bkCopy').onclick=async()=>{const t=btoa(unescape(encodeURIComponent(JSON.stringify(DB))));try{await navigator.clipboard.writeText(t);$('#bkMsg').textContent='Copiado. Guárdalo en tus notas o envíaselo a tus padres.'}catch(e){$('#bkIn').value=t;$('#bkMsg').textContent='Selecciona el texto de arriba y cópialo.'}};
-$('#bkLoad').onclick=()=>{try{const o=normaliza(JSON.parse(decodeURIComponent(escape(atob($('#bkIn').value.trim())))));if(!o)throw 0;DB=o;st=DB.ninos[DB.activo];save();fillPerfil();render();location.hash='#inicio';$('#bkMsg').textContent='¡Restaurado!'}catch(e){$('#bkMsg').textContent='Ese código no es válido.'}};
+const bkTxt=()=>btoa(unescape(encodeURIComponent(JSON.stringify(DB))));
+$('#bkCopy').onclick=async()=>{const t=bkTxt();try{await navigator.clipboard.writeText(t);$('#bkMsg').textContent='Código copiado. Pégalo en tus notas o envíaselo a tus padres.'}catch(e){$('#bkIn').value=t;$('#bkIn').select();$('#bkMsg').textContent='Selecciona el código de arriba y cópialo.'}};
+$('#bkFile').onclick=()=>{const d=new Date();descarga(new Blob([bkTxt()],{type:'text/plain'}),'respaldo-pasaporte-misas-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.txt');$('#bkMsg').textContent='Archivo descargado. Guárdalo en un lugar seguro.'};
+$('#bkFilePick').onclick=()=>$('#bkFileIn').click();
+$('#bkFileIn').onchange=async()=>{const f=$('#bkFileIn').files[0];if(!f)return;try{$('#bkIn').value=(await f.text()).trim();$('#bkMsg').textContent='Archivo cargado. Toca «Recuperar mis sellos».'}catch(e){$('#bkMsg').textContent='No se pudo leer el archivo.'}};
+$('#bkLoad').onclick=()=>{const b=$('#bkLoad'),M=t=>$('#bkMsg').textContent=t;if(!$('#bkIn').value.trim()){M('Primero abre el archivo o pega el código de respaldo.');return}
+  const hay=DB.ninos.some(n=>Object.keys(n.sellos).length);if(hay&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Toca otra vez para confirmar';M('Ojo: lo que hay ahora en este teléfono se reemplazará por la copia de seguridad.');setTimeout(()=>{b.dataset.sure='';b.textContent='Recuperar mis sellos'},8000);return}
+  b.dataset.sure='';b.textContent='Recuperar mis sellos';
+  try{const o=normaliza(JSON.parse(decodeURIComponent(escape(atob($('#bkIn').value.trim())))));if(!o)throw 0;DB=o;st=DB.ninos[DB.activo];save();fillPerfil();render();location.hash='#inicio';$('#bkIn').value='';$('#bkFileIn').value='';$('#bkMsg').textContent=(DB.ninos.length===1?'¡Listo! Se recuperó 1 pasaporte.':'¡Listo! Se recuperaron '+DB.ninos.length+' pasaportes.')}catch(e){$('#bkMsg').textContent='Ese código o archivo no es válido. Revisa que esté completo.'}};
 
 $('#catSel').innerHTML=[['dom','Domingos'],['ss','Semana Santa'],['otras','Otras celebraciones'],['agu','Misas de Aguinaldo']].map(([g,l])=>`<optgroup label="${l}">`+ITEMS.filter(i=>i.g===g).map(i=>`<option value="${i.id}">${esc(fecha(i.f))} · ${esc(i.n)}</option>`).join('')+'</optgroup>').join('');
 const t0=today(),near=ITEMS.filter(i=>i.f>=t0).sort((a,b)=>a.f.localeCompare(b.f))[0];if(near)$('#catSel').value=near.id;
