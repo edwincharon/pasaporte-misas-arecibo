@@ -306,11 +306,16 @@ ven al menos espiritualmente a mi corazón. Amén.</p></div></details>
 <div id="catPanel" class="form" hidden>
 <p id="panelHola" style="margin:0;font-weight:800;color:var(--navy)"></p>
 <label>Celebración<select id="catSel"></select></label>
-<button class="btn ghost" type="button" id="tallerHoy">Código del taller vocacional de hoy</button>
 <div class="codebox"><span class="hint" id="catName"></span><span class="code" id="catCode">·····</span><div id="qr"></div><span class="hint">Los niños escanean el QR con la cámara o escriben el código en su pasaporte.</span></div>
 <input id="baseUrl" type="hidden">
 <button class="btn ghost" id="copyLink" type="button">Copiar enlace de sello</button>
 <p class="hint" id="catMsg"></p>
+<h3 style="font-size:19px;color:var(--navy);margin-top:10px">Taller vocacional</h3>
+<p class="hint" style="margin:0">Código para los niños que participan hoy en un taller vocacional. Cambia cada día.</p>
+<button class="btn" type="button" id="tallerHoy">Mostrar código del taller de hoy</button>
+<div class="codebox" id="tBox" hidden><span class="hint" id="tName"></span><span class="code" id="tCodeShow">·····</span><div id="tQr"></div><span class="hint">Los niños lo registran en Inicio → Talleres vocacionales.</span></div>
+<button class="btn ghost" id="tCopy" type="button" hidden>Copiar enlace del taller</button>
+<p class="hint" id="tCopyMsg"></p>
 <h3 style="font-size:19px;color:var(--navy);margin-top:10px">Mis grupos</h3>
 <div class="gbox"><div id="gList"><p class="hint">Cargando…</p></div>
 <form class="form" id="gNew"><label>Nombre del grupo nuevo<input id="gNombre" placeholder="Ej.: Primera Comunión · sábados" autocomplete="off"></label><button class="btn ghost" type="submit">Crear grupo</button><p class="hint" id="gMsg"></p></form></div>
@@ -477,7 +482,7 @@ $('#perfil').onsubmit=e=>{e.preventDefault();['nombre','grupo','parroquia','cate
 $('#bkCopy').onclick=async()=>{const t=btoa(unescape(encodeURIComponent(JSON.stringify(DB))));try{await navigator.clipboard.writeText(t);$('#bkMsg').textContent='Copiado. Guárdalo en tus notas o envíaselo a tus padres.'}catch(e){$('#bkIn').value=t;$('#bkMsg').textContent='Selecciona el texto de arriba y cópialo.'}};
 $('#bkLoad').onclick=()=>{try{const o=normaliza(JSON.parse(decodeURIComponent(escape(atob($('#bkIn').value.trim())))));if(!o)throw 0;DB=o;st=DB.ninos[DB.activo];save();fillPerfil();render();location.hash='#inicio';$('#bkMsg').textContent='¡Restaurado!'}catch(e){$('#bkMsg').textContent='Ese código no es válido.'}};
 
-$('#catSel').innerHTML=[['dom','Domingos'],['ss','Semana Santa'],['otras','Otras celebraciones'],['agu','Misas de Aguinaldo']].map(([g,l])=>`<optgroup label="${l}">`+ITEMS.filter(i=>i.g===g).map(i=>`<option value="${i.id}">${esc(fecha(i.f))} · ${esc(i.n)}</option>`).join('')+'</optgroup>').join('')+`<optgroup label="Talleres vocacionales"><option value="${hoyId()}">Hoy · Taller vocacional</option></optgroup>`;
+$('#catSel').innerHTML=[['dom','Domingos'],['ss','Semana Santa'],['otras','Otras celebraciones'],['agu','Misas de Aguinaldo']].map(([g,l])=>`<optgroup label="${l}">`+ITEMS.filter(i=>i.g===g).map(i=>`<option value="${i.id}">${esc(fecha(i.f))} · ${esc(i.n)}</option>`).join('')+'</optgroup>').join('');
 const t0=today(),near=ITEMS.filter(i=>i.f>=t0).sort((a,b)=>a.f.localeCompare(b.f))[0];if(near)$('#catSel').value=near.id;
 $('#baseUrl').value=location.href.split('#')[0];
 const CFG=window.FIREBASE_CONFIG;let auth=null,db=null,perfilCat=null,secreto=null,fbIniciado=false,registrando=false;
@@ -643,7 +648,12 @@ async function showCode(){
   if(window.QRCode)new QRCode(q,{text:link,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});else q.textContent='(No se pudo cargar el generador de QR. Usa el código.)';
 }
 $('#catSel').onchange=()=>{showCode();if(grupoSel)verGrupo(grupoSel)};
-$('#tallerHoy').onclick=()=>{$('#catSel').value=hoyId();showCode()};$('#baseUrl').onchange=showCode;
+let tLink='';
+$('#tallerHoy').onclick=async()=>{if(!secreto)return;const id=hoyId(),c=await codeFor(id,secreto);
+  $('#tBox').hidden=false;$('#tCopy').hidden=false;$('#tName').textContent='Taller vocacional · '+vFecha(id);$('#tCodeShow').textContent=c;
+  tLink=$('#baseUrl').value.trim()+'#sello-'+id+'-'+c;const q=$('#tQr');q.textContent='';
+  if(window.QRCode)new QRCode(q,{text:tLink,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});else q.textContent='(No se pudo cargar el generador de QR. Usa el código.)'};
+$('#tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(tLink);$('#tCopyMsg').textContent='Enlace copiado.'}catch(e){$('#tCopyMsg').textContent=tLink}};$('#baseUrl').onchange=showCode;
 $('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#catMsg').textContent='Enlace copiado.'}catch(e){$('#catMsg').textContent=link}};
 
 function route(){
