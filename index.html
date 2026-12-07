@@ -414,6 +414,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pd=f=>{const[y,m,d]=f.split('-').map(Number);return new Date(y,m-1,d)};
 const fecha=f=>{const d=pd(f);return DIA[d.getDay()]+' '+d.getDate()+' de '+MES[d.getMonth()]};
 const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+{let cerr={};try{cerr=JSON.parse(localStorage.getItem('pasaporteMisas.secs')||'{}')}catch(e){}
+ document.querySelectorAll('#v-inicio>.sec').forEach((sec,k)=>{const h=sec.querySelector(':scope>h2');if(!h)return;const d=document.createElement('details');d.className='sec ppd';d.open=!cerr[k];
+  const su=document.createElement('summary');su.appendChild(h);d.appendChild(su);while(sec.firstChild)d.appendChild(sec.firstChild);sec.replaceWith(d);
+  d.addEventListener('toggle',()=>{if(d.open)delete cerr[k];else cerr[k]=1;try{localStorage.setItem('pasaporteMisas.secs',JSON.stringify(cerr))}catch(e){}})})}
 const nuevoNino=()=>({perfil:{},sellos:{},talleres:{},k:[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join('')});
 function normaliza(o){if(o&&Array.isArray(o.ninos)&&o.ninos.length)return{ninos:o.ninos.map(n=>Object.assign(nuevoNino(),n)),activo:Math.min(o.activo|0,o.ninos.length-1)};if(o&&o.sellos)return{ninos:[Object.assign(nuevoNino(),{perfil:o.perfil||{},sellos:o.sellos})],activo:0};return null}
 let DB={ninos:[nuevoNino()],activo:0};
