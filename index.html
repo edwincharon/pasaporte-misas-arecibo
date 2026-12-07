@@ -243,7 +243,7 @@ ven al menos espiritualmente a mi corazón. Amén.</p></div></details>
 </style>
 <section class="view" id="v-catequista">
 <h2 style="font-size:22px;color:var(--navy);margin-bottom:6px">MODO RESPONSABLE</h2>
-<p class="hint" style="margin-bottom:14px">Para catequistas y sacerdotes: aquí se muestran el código y el QR de cada celebración.</p>
+<p class="hint" style="margin-bottom:14px">Para catequistas, sacerdotes, diáconos y seminaristas: aquí se muestran el código y el QR de cada celebración.</p>
 
 <div id="catNoCfg" class="form" hidden><p class="hint" id="nocfgMsg">Esta sección se activa cuando la coordinación conecte la base de datos (Firebase).</p></div>
 <div id="catWait" class="form" hidden><p class="hint">Conectando…</p></div>
@@ -270,7 +270,7 @@ ven al menos espiritualmente a mi corazón. Amén.</p></div></details>
 </form>
 
 <form id="catReg" class="form" hidden>
-<h3 style="font-size:19px">Crear cuenta de catequista</h3>
+<h3 style="font-size:19px">Crear cuenta de responsable</h3>
 <label>Nombre completo<input id="rgName" autocomplete="name"></label>
 <label>Número de teléfono<input id="rgTel" type="tel" inputmode="tel" autocomplete="tel"></label>
 <label>Correo electrónico<input id="rgMail" type="email" autocomplete="email"></label>
@@ -575,7 +575,7 @@ $('#catReg').onsubmit=async e=>{e.preventDefault();const M=t=>$('#regMsg').textC
   try{cred=await auth.createUserWithEmailAndPassword(correo,pass)}catch(err){registrando=false;M(errTxt(err));return}
   try{await db.doc('catequistas/'+cred.user.uid).set({nombre,telefono,correo,rol,pin,invitacion,creado:firebase.firestore.FieldValue.serverTimestamp()})}
   catch(err){try{await cred.user.delete()}catch(_){}registrando=false;M('El código de invitación no es válido. Pídeselo a la coordinación de catequesis.');return}
-  registrando=false;perfilCat={nombre,pin};$('#rgPass').value='';abrirPin(true)};
+  registrando=false;perfilCat={nombre,telefono,correo,rol,pin};$('#rgPass').value='';abrirPin(true)};
 $('#catPin').onsubmit=async e=>{e.preventDefault();
   if(!perfilCat||$('#pin').value.replace(/\D/g,'')!==String(perfilCat.pin)){$('#pinMsg').textContent=$('#pin').value.trim()?'PIN incorrecto.':'Escribe tu PIN de 6 números.';return}
   try{if(!secreto){const d=await db.doc('config/secreto').get();secreto=d.exists?d.data().frase:null}}catch(err){}
