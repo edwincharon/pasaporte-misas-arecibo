@@ -501,6 +501,20 @@ $('#icsBtn').onclick=()=>{const by={};for(const i of ITEMS)(by[i.f]=by[i.f]||[])
   for(const f of Object.keys(by).sort()){const t=[...new Set(by[f])].join(' · ').replace(/[,;\\]/g,m=>'\\'+m);
     L.push('BEGIN:VEVENT','UID:pm-'+f+'@pasaporte-misas-arecibo','DTSTAMP:20261207T000000Z','DTSTART;VALUE=DATE:'+f.replace(/-/g,''),'DTEND;VALUE=DATE:'+nd(f),'SUMMARY:Misa: '+t,'DESCRIPTION:Lleva tu Pasaporte de Misas y pide tu sello.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Mañana hay misa','TRIGGER:-PT3H','END:VALARM','END:VEVENT')}
   L.push('END:VCALENDAR');descarga(new Blob([L.join('\r\n')],{type:'text/calendar'}),'pasaporte-misas-2027.ics')};
+function pdfDeCanvas(c){
+  const jpg=atob(c.toDataURL('image/jpeg',0.92).split(',')[1]),W=612,H=792,m=36;
+  const sc=Math.min((W-2*m)/c.width,(H-2*m)/c.height),w=+(c.width*sc).toFixed(2),h=+(c.height*sc).toFixed(2),x=+((W-w)/2).toFixed(2),y=+((H-h)/2).toFixed(2);
+  const cont=`q ${w} 0 0 ${h} ${x} ${y} cm /Im0 Do Q`;
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
+    `<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n${jpg}\nendstream`,
+    `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`,
+    '<< /Title (Certificado - Pasaporte de Misas 2027) /Producer (Pasaporte de Misas) >>'];
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];
+  objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+  return new Blob([u],{type:'application/pdf'})}
 function wrapTxt(x,t,cx,y,maxW,lh){const w=t.split(' ');let line='';for(const p of w){const tt=line?line+' '+p:p;if(x.measureText(tt).width>maxW&&line){x.fillText(line,cx,y);y+=lh;line=p}else line=tt}if(line)x.fillText(line,cx,y);return y}
 $('#certBtn').onclick=async()=>{try{await document.fonts.ready}catch(e){}
   const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
@@ -518,10 +532,11 @@ $('#certBtn').onclick=async()=>{try{await document.fonts.ready}catch(e){}
   x.font='700 28px Nunito, sans-serif';x.fillText('Oficina de Catequesis de la Diócesis de Arecibo',540,1170);
   const h=new Date();x.fillStyle='#55555F';x.font='600 26px Nunito, sans-serif';x.fillText(h.getDate()+' de '+MES[h.getMonth()]+' de '+h.getFullYear(),540,1220);
   $('#pane').style.setProperty('--lc','#C9A227');
-  $('#pane').innerHTML=`<h3 id="shTitle">Mi certificado</h3><p class="hint">Descárgalo para imprimirlo o enviarlo a tu catequista.</p><img src="${c.toDataURL('image/png')}" alt="Certificado del Pasaporte de Misas" style="width:100%;border-radius:8px;margin-top:8px"><div class="row"><button class="btn" type="button" id="cDl">Descargar</button><button class="btn ghost" type="button" id="cSh">Compartir</button><button class="btn ghost" type="button" id="shClose">Cerrar</button></div>`;
+  $('#pane').innerHTML=`<h3 id="shTitle">Mi certificado</h3><p class="hint">Descárgalo para imprimirlo o enviarlo a tu catequista.</p><img src="${c.toDataURL('image/png')}" alt="Certificado del Pasaporte de Misas" style="width:100%;border-radius:8px;margin-top:8px"><div class="row"><button class="btn" type="button" id="cDl">Descargar imagen</button><button class="btn" type="button" id="cPdf">Descargar PDF</button><button class="btn ghost" type="button" id="cSh">Compartir</button><button class="btn ghost" type="button" id="shClose">Cerrar</button></div>`;
   $('#sheet').classList.add('on');$('#shClose').onclick=cerrar;
   const file='certificado-pasaporte-misas.png';
   $('#cDl').onclick=()=>c.toBlob(b=>descarga(b,file));
+  $('#cPdf').onclick=()=>descarga(pdfDeCanvas(c),'certificado-pasaporte-misas.pdf');
   $('#cSh').onclick=()=>c.toBlob(async b=>{const f=new File([b],file,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Mi certificado'})}catch(e){}}else descarga(b,file)})};
 function loadScript(u){return new Promise((ok,ko)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=ko;document.head.appendChild(x)})}
 function errTxt(e){const c=e&&e.code||'';return ({'auth/email-already-in-use':'Ya existe una cuenta con ese correo. Entra con tu contraseña.','auth/invalid-email':'El correo no es válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-credential':'Correo o contraseña incorrectos. Si la olvidaste, toca «Olvidé mi contraseña».','auth/wrong-password':'Correo o contraseña incorrectos. Si la olvidaste, toca «Olvidé mi contraseña».','auth/user-not-found':'Correo o contraseña incorrectos.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','auth/missing-email':'Escribe tu correo.','auth/network-request-failed':'Sin conexión a internet.'})[c]||'No se pudo completar. Inténtalo otra vez.'}
