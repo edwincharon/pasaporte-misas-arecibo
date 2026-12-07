@@ -369,7 +369,7 @@ async function codeFor(id,secret){
 async function okCode(id,c){return CHK[id]&&(await sha('chk|'+id+'|'+c)).slice(0,24)===CHK[id]}
 
 const CERT_MIN=52;
-const NIVELES=[['Peregrino de Plata',10,'10'],['Peregrino de Bronce',20,'20'],['Peregrino de Oro',30,'30']];
+const NIVELES=[['Peregrino de Bronce',10,'10'],['Peregrino de Plata',20,'20'],['Peregrino de Oro',30,'30']];
 const ESPECIALES=[['Cuaresma completa','40',ITEMS.filter(i=>i.g==='dom'&&i.s==='Cuaresma').map(i=>i.id)],['Semana Santa completa','SS',ITEMS.filter(i=>i.g==='ss').map(i=>i.id)],['Nueve Aguinaldos','9',ITEMS.filter(i=>i.g==='agu').map(i=>i.id)]];
 const ganadas=()=>ESPECIALES.filter(([,,L])=>L.every(id=>st.sellos[id])).map(x=>x[0]);
 function render(){
