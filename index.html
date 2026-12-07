@@ -430,7 +430,7 @@ const vFecha=(id,t)=>{if(t){const d=new Date(t);return d.getDate()+' de '+MES[d.
 function talleresUI(){const T=st.talleres||{},L=Object.keys(T).sort().reverse();
   $('#tallerList').innerHTML=L.length?L.map(id=>`<div class="kidrow" style="grid-template-columns:minmax(0,1fr) auto"><span><b>Taller Vocacional</b><br><span class="hint">${esc(vFecha(id,T[id].t))}${T[id].l?' · '+esc(T[id].l):''}</span></span><button class="btn ghost" type="button" data-tcert="${id}" style="min-height:40px;padding:6px 12px">Certificado</button></div>`).join(''):''}
 $('#tallerList').addEventListener('click',e=>{const b=e.target.closest('[data-tcert]');if(b)hacerCert('voc',b.dataset.tcert)});
-$('#tlForm').onsubmit=e=>{e.preventDefault();if(!CHK[hoyId()]){$('#tlMsg').textContent=hoyId()==='v202707'?'En julio no hay Taller Vocacional.':'Los talleres vocacionales empiezan en enero de 2027.';return}abrirTaller(hoyId(),$('#tlCode').value.trim().toUpperCase(),true)};
+$('#tlForm').onsubmit=e=>{e.preventDefault();if(!CHK[hoyId()]){$('#tlMsg').textContent=hoyId()==='v202707'?'En Julio no hay Taller Vocacional.':'Los talleres vocacionales empiezan en enero de 2027.';return}abrirTaller(hoyId(),$('#tlCode').value.trim().toUpperCase(),true)};
 async function abrirTaller(id,pre,auto){
   st.talleres=st.talleres||{};const t=st.talleres[id];
   $('#pane').style.setProperty('--lc','#C9A227');
@@ -662,7 +662,7 @@ async function showCode(){
 }
 $('#catSel').onchange=()=>{showCode();if(grupoSel)verGrupo(grupoSel)};
 let tLink='';
-$('#tallerHoy').onclick=async()=>{if(!secreto)return;const id=hoyId();if(!CHK[id]){$('#tBox').hidden=true;$('#tCopy').hidden=true;$('#tCopyMsg').textContent=id==='v202707'?'En julio no hay Taller Vocacional.':'Los talleres vocacionales son de enero a diciembre de 2027 (menos julio).';return}$('#tCopyMsg').textContent='';const c=await codeFor(id,secreto);
+$('#tallerHoy').onclick=async()=>{if(!secreto)return;const id=hoyId();if(!CHK[id]){$('#tBox').hidden=true;$('#tCopy').hidden=true;$('#tCopyMsg').textContent=id==='v202707'?'En Julio no hay Taller Vocacional.':'Los talleres vocacionales son de enero a diciembre de 2027 (menos Julio).';return}$('#tCopyMsg').textContent='';const c=await codeFor(id,secreto);
   $('#tBox').hidden=false;$('#tCopy').hidden=false;$('#tName').textContent='Taller Vocacional · '+vMes(id)+' (el código sirve todo el mes)';$('#tCodeShow').textContent=c;
   tLink=$('#baseUrl').value.trim()+'#sello-'+id+'-'+c;const q=$('#tQr');q.textContent='';
   if(window.QRCode)new QRCode(q,{text:tLink,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});else q.textContent='(No se pudo cargar el generador de QR. Usa el código.)'};
