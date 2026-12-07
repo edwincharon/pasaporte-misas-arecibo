@@ -257,6 +257,18 @@ ven al menos espiritualmente a mi corazón. Amén.</p></div></details>
 <div class="row"><button class="btn ghost" type="button" id="toReg">Crear cuenta</button><button class="btn ghost" type="button" id="forgot">Olvidé mi contraseña</button></div>
 </form>
 
+<form id="catForgot" class="form" hidden>
+<h3 style="font-size:19px">Cambiar mi contraseña</h3>
+<p class="hint" style="margin:0">Escribe el correo con el que creaste tu cuenta. Te enviaremos un enlace para escoger una contraseña nueva.</p>
+<label>Correo electrónico<input id="rsMail" type="email" autocomplete="email"></label>
+<button class="btn" type="submit" id="rsBtn">Enviarme el enlace</button>
+<div class="gbox" id="rsOk" hidden><p style="margin:0"><b>¡Enviado!</b> Si ese correo tiene cuenta, en unos minutos te llegará un mensaje.</p>
+<p class="hint" style="margin:0">1. Abre el correo y toca el enlace.<br>2. Escribe tu contraseña nueva (mínimo 6 caracteres) y guárdala.<br>3. Vuelve aquí y entra con tu correo y la contraseña nueva. Tu PIN te saldrá en pantalla.</p>
+<p class="hint" style="margin:0">¿No llega? Busca en <b>Spam</b> o <b>Promociones</b>. El enlace vence en una hora.</p></div>
+<p class="hint" id="rsMsg"></p>
+<button class="btn ghost" type="button" id="rsBack">Volver a entrar</button>
+</form>
+
 <form id="catReg" class="form" hidden>
 <h3 style="font-size:19px">Crear cuenta de catequista</h3>
 <label>Nombre completo<input id="rgName" autocomplete="name"></label>
@@ -434,7 +446,7 @@ $('#catSel').innerHTML=[['dom','Domingos'],['ss','Semana Santa'],['otras','Otras
 const t0=today(),near=ITEMS.filter(i=>i.f>=t0).sort((a,b)=>a.f.localeCompare(b.f))[0];if(near)$('#catSel').value=near.id;
 $('#baseUrl').value=location.href.split('#')[0];
 const CFG=window.FIREBASE_CONFIG;let auth=null,db=null,perfilCat=null,secreto=null,fbIniciado=false,registrando=false;
-const CATS=['catNoCfg','catWait','catLogin','catReg','catPin','catPanel'];
+const CATS=['catNoCfg','catWait','catLogin','catReg','catPin','catPanel','catForgot'];
 function showCat(n){CATS.forEach(k=>$('#'+k).hidden=(k!==n))}
 let fbLoad=null;
 function loadFb(){if(!CFG)return Promise.reject(new Error('nocfg'));
@@ -511,7 +523,7 @@ $('#certBtn').onclick=async()=>{try{await document.fonts.ready}catch(e){}
   $('#cDl').onclick=()=>c.toBlob(b=>descarga(b,file));
   $('#cSh').onclick=()=>c.toBlob(async b=>{const f=new File([b],file,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Mi certificado'})}catch(e){}}else descarga(b,file)})};
 function loadScript(u){return new Promise((ok,ko)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=ko;document.head.appendChild(x)})}
-function errTxt(e){const c=e&&e.code||'';return ({'auth/email-already-in-use':'Ya existe una cuenta con ese correo. Entra con tu contraseña.','auth/invalid-email':'El correo no es válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'Correo o contraseña incorrectos.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','auth/network-request-failed':'Sin conexión a internet.'})[c]||'No se pudo completar. Inténtalo otra vez.'}
+function errTxt(e){const c=e&&e.code||'';return ({'auth/email-already-in-use':'Ya existe una cuenta con ese correo. Entra con tu contraseña.','auth/invalid-email':'El correo no es válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-credential':'Correo o contraseña incorrectos. Si la olvidaste, toca «Olvidé mi contraseña».','auth/wrong-password':'Correo o contraseña incorrectos. Si la olvidaste, toca «Olvidé mi contraseña».','auth/user-not-found':'Correo o contraseña incorrectos.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','auth/missing-email':'Escribe tu correo.','auth/network-request-failed':'Sin conexión a internet.'})[c]||'No se pudo completar. Inténtalo otra vez.'}
 async function initFb(){
   if(fbIniciado)return;fbIniciado=true;
   if(!CFG){showCat('catNoCfg');return}
@@ -535,8 +547,18 @@ function abrirPin(mostrar){
 }
 $('#toReg').onclick=()=>{showCat('catReg');$('#regMsg').textContent=''};
 $('#toLogin').onclick=()=>showCat('catLogin');
-$('#forgot').onclick=async()=>{const m=$('#lgMail').value.trim();if(!m){$('#loginMsg').textContent='Escribe tu correo arriba y vuelve a tocar «Olvidé mi contraseña».';return}
-  try{await auth.sendPasswordResetEmail(m);$('#loginMsg').textContent='Te enviamos un correo para cambiar la contraseña.'}catch(e){$('#loginMsg').textContent=errTxt(e)}};
+$('#forgot').onclick=()=>{$('#rsMail').value=$('#lgMail').value.trim();$('#rsOk').hidden=true;$('#rsMsg').textContent='';$('#rsBtn').disabled=false;showCat('catForgot');$('#rsMail').focus()};
+$('#rsBack').onclick=()=>{$('#lgMail').value=$('#rsMail').value.trim();$('#loginMsg').textContent='';showCat('catLogin')};
+$('#catForgot').onsubmit=async e=>{e.preventDefault();const M=t=>$('#rsMsg').textContent=t,m=$('#rsMail').value.trim().toLowerCase();M('');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){M('Escribe un correo válido.');return}
+  $('#rsBtn').disabled=true;M('Enviando…');auth.languageCode='es';
+  const url=location.origin+location.pathname+'#catequista';
+  try{try{await auth.sendPasswordResetEmail(m,{url})}catch(err){if(err&&/continue-uri|unauthorized/.test(err.code||''))await auth.sendPasswordResetEmail(m);else throw err}
+    M('');$('#rsOk').hidden=false}
+  catch(err){const c=err&&err.code||'';
+    if(c==='auth/user-not-found'){M('');$('#rsOk').hidden=false}
+    else{M(errTxt(err));$('#rsBtn').disabled=false}}
+  setTimeout(()=>{$('#rsBtn').disabled=false},30000)};
 let mostrarPinAlEntrar=false;
 $('#catLogin').onsubmit=async e=>{e.preventDefault();$('#loginMsg').textContent='';
   try{registrando=true;const c=await auth.signInWithEmailAndPassword($('#lgMail').value.trim(),$('#lgPass').value);
