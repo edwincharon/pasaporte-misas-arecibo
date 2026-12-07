@@ -69,13 +69,26 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 .bar i{display:block;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i span{display:block;height:100%;background:var(--lc)}
 .bar em{font-style:normal;text-align:right;font-weight:800;white-space:nowrap}
+.meds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.med{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;display:grid;gap:4px;justify-items:center}
+.med i{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 20px Fraunces,serif;background:var(--line);color:var(--soft)}
+.med.ok i{background:radial-gradient(circle at 35% 30%,#F3DC8A,#C9A227 60%,#8A6A10);color:#1F3A5F;box-shadow:0 2px 0 #8A6A10}
+.med b{font:800 15px Fraunces,serif;color:var(--navy)}
+.med span{font-size:13px;color:var(--soft)}
+.inst{background:color-mix(in srgb,#C9A227 18%,var(--card));border:1.5px solid #C9A227;border-radius:14px;padding:14px;margin-top:16px;display:grid;gap:6px}
+.inst b{color:var(--navy)}
+.inst p{margin:0;font-size:15px}
+.yay{text-align:center;font:800 19px Fraunces,serif;color:var(--navy);margin:6px 0}
+.yay small{display:block;font:700 15px Nunito,sans-serif;color:var(--gold);margin-top:4px}
 </style>
 <section class="view" id="v-inicio">
 <div class="cover">
 <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#33507A" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#C9A227" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 327"/></svg><b><span><span id="ringN">0</span><small id="ringT">de 52 domingos</small></span></b></div>
 <div><h2 id="coverTitle">¡Bienvenido, peregrino!</h2><p id="coverText">Cada vez que vayas a misa, pide el código o escanea el QR y gana tu sello.</p></div>
 </div>
+<div class="inst" id="inst" hidden><b>Instala el pasaporte en tu teléfono</b><p id="instTxt"></p><div><button class="btn ghost" type="button" id="instOk">Entendido</button></div></div>
 <div class="sec"><h2>Próxima celebración</h2><div id="next"></div></div>
+<div class="sec"><h2>Mis medallas</h2><div class="meds" id="meds"></div></div>
 <div class="sec"><h2>Mi camino por el año litúrgico</h2><div class="bars" id="bars"></div></div>
 <div class="sec"><h2>Mis datos</h2>
 <form id="perfil" class="form">
@@ -97,8 +110,8 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 </section>
 
 <style>
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
-.chip{flex:none;border:2px solid var(--navy);background:transparent;color:var(--navy);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.chip{border:2px solid var(--navy);background:transparent;color:var(--navy);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;font-size:14px}
 .chip[aria-pressed=true]{background:var(--cover);color:#F5EFE0;border-color:var(--cover)}
 .month{font:800 13px Nunito,sans-serif;color:var(--gold);margin:18px 0 8px;letter-spacing:.5px}
 .it{width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:center;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-left:8px solid var(--lc);border-radius:12px;padding:12px;margin-bottom:8px;min-height:72px}
@@ -269,10 +282,12 @@ async function codeFor(id,secret){
 }
 async function okCode(id,c){return CHK[id]&&(await sha('chk|'+id+'|'+c)).slice(0,24)===CHK[id]}
 
+const NIVELES=[['Peregrino',10,'10'],['Discípulo',20,'20'],['Apóstol',30,'30']];
 function render(){
   const doms=ITEMS.filter(i=>i.g==='dom'),n=doms.filter(i=>st.sellos[i.id]).length,tot=Object.keys(st.sellos).length;
   $('#ringN').textContent=n;
-  $('#ringArc').setAttribute('stroke-dasharray',(327*n/52).toFixed(1)+' 327');
+  $('#ringArc').setAttribute('stroke-dasharray',(327*n/52).toFixed(1)+' 327');$('#ringArc').style.opacity=n?1:0;
+  $('#meds').innerHTML=NIVELES.map(([nm,m,ic])=>{const ok=tot>=m;return `<div class="med${ok?' ok':''}"><i>${ic}</i><b>${nm}</b><span>${ok?'¡Ganada!':'Faltan '+(m-tot)}</span></div>`}).join('');
   const nom=(st.perfil.nombre||'').trim();
   $('#coverTitle').textContent=nom?'¡Hola, '+nom+'!':'¡Bienvenido, peregrino!';
   $('#coverText').textContent=tot?'Llevas '+tot+(tot===1?' sello':' sellos')+' en total. ¡Sigue caminando con Jesús!':'Cada vez que vayas a misa, pide el código o escanea el QR y gana tu sello.';
@@ -295,11 +310,11 @@ function lista(){
   $('#lista').innerHTML=h;
 }
 
-function abrir(id,pre){
+function abrir(id,pre,antes){
   const i=byId[id];if(!i)return;const s=st.sellos[id];
   $('#pane').style.setProperty('--lc',COL[i.c][0]);
   $('#pane').innerHTML=`<span class="hint">${esc(fecha(i.f))} de 2027 · ${COL[i.c][1]}</span><h3 id="shTitle">${esc(i.n)}</h3><p class="hint">${esc(i.s)}</p>`+
-  (s?`<div class="big">SELLADO<br>${esc(pd(i.f).getDate()+' '+MES[pd(i.f).getMonth()].slice(0,3).toUpperCase())}</div><p><b>Parroquia:</b> ${esc(s.p||'—')}</p>${s.r?`<p><b>Lo que recuerdo:</b> ${esc(s.r)}</p>`:''}<div class="row"><button class="btn ghost" id="shClose">Cerrar</button></div>`:
+  (s?(antes!=null?(()=>{const t=Object.keys(st.sellos).length,lv=NIVELES.find(([,m])=>antes<m&&t>=m);return `<p class="yay">¡Llevas ${t} ${t===1?'misa':'misas'}!${lv?`<small>Ganaste la medalla de ${lv[0]}</small>`:''}</p>`})():'')+`<div class="big">SELLADO<br>${esc(pd(i.f).getDate()+' '+MES[pd(i.f).getMonth()].slice(0,3).toUpperCase())}</div><p><b>Parroquia:</b> ${esc(s.p||'—')}</p>${s.r?`<p><b>Lo que recuerdo:</b> ${esc(s.r)}</p>`:''}<div class="row"><button class="btn ghost" id="shClose">Cerrar</button></div>`:
   `<form class="form" id="shForm"><label>Código de la misa<input id="shCode" maxlength="5" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-size:22px" value="${esc(pre||'')}"></label><label>Parroquia<input id="shPar" value="${esc(st.perfil.parroquia||'')}"></label><label>Lo que recuerdo del Evangelio<textarea id="shRec" rows="2"></textarea></label><p class="hint" id="shMsg"></p><div class="row"><button class="btn red" type="submit">Sellar</button><button class="btn ghost" type="button" id="shClose">Cancelar</button></div></form>`);
   $('#sheet').classList.add('on');
   $('#shClose').onclick=cerrar;
@@ -307,7 +322,7 @@ function abrir(id,pre){
   if(f){f.onsubmit=async e=>{e.preventDefault();
     const c=$('#shCode').value.trim().toUpperCase();
     if(!(await okCode(id,c))){$('#shMsg').textContent='Ese código no es el de esta misa. Pídeselo a tu catequista.';return}
-    st.sellos[id]={t:Date.now(),p:$('#shPar').value.trim(),r:$('#shRec').value.trim()};save();render();abrir(id)};
+    const antes=Object.keys(st.sellos).length;st.sellos[id]={t:Date.now(),p:$('#shPar').value.trim(),r:$('#shRec').value.trim()};save();render();abrir(id,null,antes)};
     if(pre)$('#shPar').focus();else $('#shCode').focus();}
 }
 function cerrar(){$('#sheet').classList.remove('on')}
@@ -404,6 +419,10 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
+{const std=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let vis=false;try{vis=!std&&!localStorage.getItem('pasaporteMisas.inst')}catch(e){vis=!std}
+ if(vis){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('#instTxt').textContent=ios?'En Safari toca el botón Compartir (el cuadro con la flecha hacia arriba) y luego «Añadir a pantalla de inicio».':'En Chrome toca el menú ⋮ de arriba a la derecha y luego «Instalar app» o «Añadir a la pantalla principal».';
+  $('#inst').hidden=false;$('#instOk').onclick=()=>{$('#inst').hidden=true;try{localStorage.setItem('pasaporteMisas.inst','1')}catch(e){}}}}
 render();route();
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
