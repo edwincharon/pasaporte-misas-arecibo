@@ -306,6 +306,7 @@ ven al menos espiritualmente a mi corazón. Amén.</p></div></details>
 <div id="catPanel" class="form" hidden>
 <p id="panelHola" style="margin:0;font-weight:800;color:var(--navy)"></p>
 <label>Celebración<select id="catSel"></select></label>
+<button class="btn ghost" type="button" id="tallerHoy">Código del taller vocacional de hoy</button>
 <div class="codebox"><span class="hint" id="catName"></span><span class="code" id="catCode">·····</span><div id="qr"></div><span class="hint">Los niños escanean el QR con la cámara o escriben el código en su pasaporte.</span></div>
 <input id="baseUrl" type="hidden">
 <button class="btn ghost" id="copyLink" type="button">Copiar enlace de sello</button>
@@ -641,7 +642,8 @@ async function showCode(){
   const q=$('#qr');q.textContent='';
   if(window.QRCode)new QRCode(q,{text:link,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});else q.textContent='(No se pudo cargar el generador de QR. Usa el código.)';
 }
-$('#catSel').onchange=()=>{showCode();if(grupoSel)verGrupo(grupoSel)};$('#baseUrl').onchange=showCode;
+$('#catSel').onchange=()=>{showCode();if(grupoSel)verGrupo(grupoSel)};
+$('#tallerHoy').onclick=()=>{$('#catSel').value=hoyId();showCode()};$('#baseUrl').onchange=showCode;
 $('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#catMsg').textContent='Enlace copiado.'}catch(e){$('#catMsg').textContent=link}};
 
 function route(){
