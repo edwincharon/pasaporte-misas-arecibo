@@ -32,5 +32,34 @@ service cloud.firestore {
         && request.resource.data.correo == request.auth.token.email;
       allow update, delete: if false;
     }
+
+    // Grupos de catequesis: el catequista los crea; los niños entran con el código.
+    match /grupos/{code} {
+      allow get: if request.auth != null;
+      allow list: if esCatequista() && resource.data.catequista == request.auth.uid;
+      allow create: if esCatequista()
+        && request.resource.data.catequista == request.auth.uid
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() <= 80;
+      allow update, delete: if esCatequista() && resource.data.catequista == request.auth.uid;
+
+      // Cada niño escribe solo su propia ficha; el catequista del grupo puede verla y borrarla.
+      match /ninos/{nino} {
+        function esDelGrupo() {
+          return get(/databases/$(database)/documents/grupos/$(code)).data.catequista == request.auth.uid;
+        }
+        allow read: if request.auth != null
+          && (resource == null || resource.data.dueno == request.auth.uid || esDelGrupo());
+        allow create, update: if request.auth != null
+          && exists(/databases/$(database)/documents/grupos/$(code))
+          && nino.matches(request.auth.uid + '_.*')
+          && request.resource.data.dueno == request.auth.uid
+          && request.resource.data.keys().hasOnly(['nombre','sellos','dueno','act'])
+          && request.resource.data.nombre is string
+          && request.resource.data.nombre.size() <= 80;
+        allow delete: if request.auth != null
+          && (resource.data.dueno == request.auth.uid || esDelGrupo());
+      }
+    }
   }
 }
