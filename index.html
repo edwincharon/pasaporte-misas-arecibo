@@ -114,8 +114,8 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 <button class="btn ghost" type="button" id="certAgu">Certificado de Aguinaldos</button>
 <p class="hint" id="aguHint"></p>
 </div></div>
-<div class="sec"><h2>Talleres vocacionales</h2><div class="gbox">
-<p class="hint" style="margin:0">Hay un taller vocacional cada mes. ¿Fuiste? Pide el código o escanea el QR del responsable del taller y recibe tu certificado.</p>
+<div class="sec"><h2>Talleres Vocacionales</h2><div class="gbox">
+<p class="hint" style="margin:0">Hay un Taller Vocacional cada mes. ¿Fuiste? Pide el código o escanea el QR del responsable del taller y recibe tu certificado.</p>
 <div id="tallerList"></div>
 <form class="form" id="tlForm"><label>Código del taller<input id="tlCode" maxlength="5" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-size:20px"></label><button class="btn" type="submit">Registrar taller</button><p class="hint" id="tlMsg"></p></form>
 </div></div>
@@ -307,7 +307,7 @@ ven al menos espiritualmente a mi corazón. Amén.</p></div></details>
 <p id="panelHola" style="margin:0;font-weight:800;color:var(--navy)"></p>
 <label>Celebración<select id="catSel"></select></label>
 <button class="btn" type="button" id="tallerHoy">MOSTRAR CÓDIGO DEL TALLER DEL MES</button>
-<div class="codebox" id="tBox" hidden><span class="hint" id="tName"></span><span class="code" id="tCodeShow">·····</span><div id="tQr"></div><span class="hint">Los niños lo registran en Inicio → Talleres vocacionales.</span></div>
+<div class="codebox" id="tBox" hidden><span class="hint" id="tName"></span><span class="code" id="tCodeShow">·····</span><div id="tQr"></div><span class="hint">Los niños lo registran en Inicio → Talleres Vocacionales.</span></div>
 <button class="btn ghost" id="tCopy" type="button" hidden>Copiar enlace del taller</button>
 <p class="hint" id="tCopyMsg"></p>
 <div class="codebox"><span class="hint" id="catName"></span><span class="code" id="catCode">·····</span><div id="qr"></div><span class="hint">Los niños escanean el QR con la cámara o escriben el código en su pasaporte.</span></div>
@@ -421,15 +421,15 @@ const hoyId=()=>{const d=new Date();return 'v'+d.getFullYear()+String(d.getMonth
 const vMes=id=>{const m=MES[+id.slice(5,7)-1];return m[0].toUpperCase()+m.slice(1)+' de '+id.slice(1,5)};
 const vFecha=(id,t)=>{if(t){const d=new Date(t);return d.getDate()+' de '+MES[d.getMonth()]+' de '+d.getFullYear()}return vMes(id)};
 function talleresUI(){const T=st.talleres||{},L=Object.keys(T).sort().reverse();
-  $('#tallerList').innerHTML=L.length?L.map(id=>`<div class="kidrow" style="grid-template-columns:minmax(0,1fr) auto"><span><b>Taller vocacional</b><br><span class="hint">${esc(vFecha(id,T[id].t))}${T[id].l?' · '+esc(T[id].l):''}</span></span><button class="btn ghost" type="button" data-tcert="${id}" style="min-height:40px;padding:6px 12px">Certificado</button></div>`).join(''):''}
+  $('#tallerList').innerHTML=L.length?L.map(id=>`<div class="kidrow" style="grid-template-columns:minmax(0,1fr) auto"><span><b>Taller Vocacional</b><br><span class="hint">${esc(vFecha(id,T[id].t))}${T[id].l?' · '+esc(T[id].l):''}</span></span><button class="btn ghost" type="button" data-tcert="${id}" style="min-height:40px;padding:6px 12px">Certificado</button></div>`).join(''):''}
 $('#tallerList').addEventListener('click',e=>{const b=e.target.closest('[data-tcert]');if(b)hacerCert('voc',b.dataset.tcert)});
 $('#tlForm').onsubmit=e=>{e.preventDefault();abrirTaller(hoyId(),$('#tlCode').value.trim().toUpperCase(),true)};
 async function abrirTaller(id,pre,auto){
   st.talleres=st.talleres||{};const t=st.talleres[id];
   $('#pane').style.setProperty('--lc','#C9A227');
-  if(t){$('#pane').innerHTML=`<span class="hint">Taller de ${esc(vMes(id).toLowerCase())}</span><h3 id="shTitle">Taller vocacional</h3><p class="yay">¡Taller registrado!<small>Ya tienes tu certificado.</small></p>${t.l?`<p><b>Lugar o tema:</b> ${esc(t.l)}</p>`:''}<div class="row"><button class="btn" type="button" id="tCert">Ver certificado</button><button class="btn ghost" type="button" id="shClose">Cerrar</button></div>`;
+  if(t){$('#pane').innerHTML=`<span class="hint">Taller de ${esc(vMes(id).toLowerCase())}</span><h3 id="shTitle">Taller Vocacional</h3><p class="yay">¡Taller registrado!<small>Ya tienes tu certificado.</small></p>${t.l?`<p><b>Lugar o tema:</b> ${esc(t.l)}</p>`:''}<div class="row"><button class="btn" type="button" id="tCert">Ver certificado</button><button class="btn ghost" type="button" id="shClose">Cerrar</button></div>`;
     $('#sheet').classList.add('on');$('#shClose').onclick=cerrar;$('#tCert').onclick=()=>hacerCert('voc',id);return}
-  $('#pane').innerHTML=`<span class="hint">Taller de ${esc(vMes(id).toLowerCase())}</span><h3 id="shTitle">Taller vocacional</h3><p class="hint">«Vengan y lo verán» · Jn 1,39</p><form class="form" id="tForm"><label>Código del taller<input id="tCode" maxlength="5" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-size:22px" value="${esc(pre||'')}"></label><label>Lugar o tema del taller (opcional)<input id="tLugar" list="parList"></label><p class="hint" id="tMsg"></p><div class="row"><button class="btn red" type="submit">Registrar</button><button class="btn ghost" type="button" id="shClose">Cancelar</button></div></form>`;
+  $('#pane').innerHTML=`<span class="hint">Taller de ${esc(vMes(id).toLowerCase())}</span><h3 id="shTitle">Taller Vocacional</h3><p class="hint">«Vengan y lo verán» · Jn 1,39</p><form class="form" id="tForm"><label>Código del taller<input id="tCode" maxlength="5" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-size:22px" value="${esc(pre||'')}"></label><label>Lugar o tema del taller (opcional)<input id="tLugar" list="parList"></label><p class="hint" id="tMsg"></p><div class="row"><button class="btn red" type="submit">Registrar</button><button class="btn ghost" type="button" id="shClose">Cancelar</button></div></form>`;
   $('#sheet').classList.add('on');$('#shClose').onclick=cerrar;
   $('#tForm').onsubmit=async e=>{e.preventDefault();const c=$('#tCode').value.trim().toUpperCase();
     if(!(await okCode(id,c))){$('#tMsg').textContent='Ese código no es el del taller de este mes. Pídeselo al responsable.';return}
@@ -641,7 +641,7 @@ document.querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{secreto=n
 let link='';
 async function showCode(){
   const id=$('#catSel').value,i=byId[id];if(!secreto)return;const c=await codeFor(id,secreto);
-  $('#catName').textContent=i?fecha(i.f)+' · '+i.n:'Taller vocacional · '+vMes(id);$('#catCode').textContent=c;
+  $('#catName').textContent=i?fecha(i.f)+' · '+i.n:'Taller Vocacional · '+vMes(id);$('#catCode').textContent=c;
   link=$('#baseUrl').value.trim()+'#sello-'+id+'-'+c;
   const q=$('#qr');q.textContent='';
   if(window.QRCode)new QRCode(q,{text:link,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});else q.textContent='(No se pudo cargar el generador de QR. Usa el código.)';
@@ -649,7 +649,7 @@ async function showCode(){
 $('#catSel').onchange=()=>{showCode();if(grupoSel)verGrupo(grupoSel)};
 let tLink='';
 $('#tallerHoy').onclick=async()=>{if(!secreto)return;const id=hoyId(),c=await codeFor(id,secreto);
-  $('#tBox').hidden=false;$('#tCopy').hidden=false;$('#tName').textContent='Taller vocacional · '+vMes(id)+' (el código sirve todo el mes)';$('#tCodeShow').textContent=c;
+  $('#tBox').hidden=false;$('#tCopy').hidden=false;$('#tName').textContent='Taller Vocacional · '+vMes(id)+' (el código sirve todo el mes)';$('#tCodeShow').textContent=c;
   tLink=$('#baseUrl').value.trim()+'#sello-'+id+'-'+c;const q=$('#tQr');q.textContent='';
   if(window.QRCode)new QRCode(q,{text:tLink,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});else q.textContent='(No se pudo cargar el generador de QR. Usa el código.)'};
 $('#tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(tLink);$('#tCopyMsg').textContent='Enlace copiado.'}catch(e){$('#tCopyMsg').textContent=tLink}};$('#baseUrl').onchange=showCode;
