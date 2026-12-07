@@ -6,6 +6,7 @@
 <title>Pasaporte de Misas</title>
 <meta name="claude:search" content="Pasaporte de Misas digital: una app para que los niños de catequesis registren con sellos su asistencia a misa durante 2027. Cada domingo y celebración se sella con un código o un QR que da el catequista, y hay secciones para aprender sobre los tiempos litúrgicos y las partes de la misa. Se ve como un pasaporte azul marino con páginas crema y sellos dorados.">
 <meta name="theme-color" content="#1F3A5F">
+<meta name="color-scheme" content="light only">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&display=swap">
@@ -15,7 +16,7 @@
    PICTURE: la tapa con el escudo y el progreso como sellos; cada misa es una casilla de visa.
    COLOUR and TYPE: azul marino, crema, dorado; rojo del escudo como tinta del sello; Fraunces + Nunito.
    LAYOUT: una columna de app, barra inferior con cuatro pestañas, hojas que suben desde abajo. */
-:root{color-scheme:light dark;--bg:light-dark(#FAF4E6,#0F1828);--card:light-dark(#FFFFFF,#18243A);--ink:light-dark(#1E1E24,#F3EDE0);--soft:light-dark(#55555F,#B9B3A6);--navy:light-dark(#1F3A5F,#9DB7DB);--cover:#1F3A5F;--gold:light-dark(#8A6A10,#E2C35A);--line:light-dark(#E3D6A8,#2C3A55);--red:light-dark(#CA350F,#FF7A55)}
+:root{color-scheme:light;--bg:light-dark(#FAF4E6,#0F1828);--card:light-dark(#FFFFFF,#18243A);--ink:light-dark(#1E1E24,#F3EDE0);--soft:light-dark(#55555F,#B9B3A6);--navy:light-dark(#1F3A5F,#9DB7DB);--cover:#1F3A5F;--gold:light-dark(#8A6A10,#E2C35A);--line:light-dark(#E3D6A8,#2C3A55);--red:light-dark(#CA350F,#FF7A55)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
@@ -79,7 +80,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 .inst b{color:var(--navy)}
 .inst p{margin:0;font-size:15px}
 .view h2,.view h3,.view h4,.acc summary{text-transform:uppercase;letter-spacing:.02em}
-#next h3{text-transform:none;letter-spacing:0}
+#next h3,.cover h2{text-transform:none;letter-spacing:0}
 #perfil>label{text-transform:uppercase;letter-spacing:.02em}
 .kids{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .kid{border:2px solid var(--navy);background:transparent;color:var(--navy);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:800;font-size:14px}
