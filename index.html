@@ -26,7 +26,6 @@ button{cursor:pointer}
 html{background:light-dark(#E6DDC6,#070C16)}
 body{max-width:480px;margin:0 auto;min-height:100vh;box-shadow:0 0 40px rgba(0,0,0,.12)}
 main{max-width:480px}
-nav.tabs{left:50%;right:auto;width:100%;max-width:480px;transform:translateX(-50%)}
 .sheet .pane{max-width:480px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -186,7 +185,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 </main>
 
 <style>
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--cover);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px max(6px,env(safe-area-inset-bottom));z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--cover);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px max(6px,env(safe-area-inset-bottom));z-index:5}
 nav.tabs a{color:#C9C3B4;text-decoration:none;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:800;min-height:52px;padding-top:6px;border-radius:10px}
 nav.tabs a[aria-current=page]{color:#F5EFE0;background:#2A4A75}
 nav.tabs svg{width:22px;height:22px}
