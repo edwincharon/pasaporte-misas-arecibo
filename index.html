@@ -426,12 +426,13 @@ $('#partes').innerHTML=PARTES.map(([t,x,m],k)=>`<p><b>${k+1}. ${t}</b><br>${x}<b
 
 function fillPerfil(){['nombre','grupo','parroquia','catequista'].forEach(k=>{$('#p'+k[0].toUpperCase()+k.slice(1)).value=st.perfil[k]||''});$('#kidDel').hidden=DB.ninos.length<2;$('#kidDel').textContent='Quitar este pasaporte de este teléfono';$('#kidDel').dataset.sure=''}
 fillPerfil();
+$('#pNombre').addEventListener('input',()=>{st.perfil.nombre=$('#pNombre').value.trim();save();render()});
 function kidsUI(){
-  $('#kids').innerHTML=DB.ninos.map((n,k)=>`<button class="kid" data-kid="${k}" aria-pressed="${k===DB.activo}">${esc((n.perfil.nombre||'').trim()||'Pasaporte '+(k+1))}</button>`).join('')+'<button class="kid" data-kid="new">+ Añadir niño</button>';
+  $('#kids').innerHTML=DB.ninos.map((n,k)=>`<button class="kid" data-kid="${k}" aria-pressed="${k===DB.activo}">${esc((n.perfil.nombre||'').trim()||'Niño sin nombre')}</button>`).join('')+'<button class="kid" data-kid="new">+ Añadir niño</button>';
 }
 $('#kids').addEventListener('click',e=>{const b=e.target.closest('[data-kid]');if(!b)return;
   if(b.dataset.kid==='new'){DB.ninos.push(nuevoNino());DB.activo=DB.ninos.length-1}else DB.activo=+b.dataset.kid;
-  st=DB.ninos[DB.activo];save();fillPerfil();render();if(b.dataset.kid==='new')$('#pNombre').focus()});
+  st=DB.ninos[DB.activo];save();fillPerfil();render();if(b.dataset.kid==='new'){$('#pNombre').scrollIntoView({behavior:'smooth',block:'center'});$('#pNombre').focus({preventScroll:true})}});
 $('#kidDel').onclick=()=>{const b=$('#kidDel');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Toca otra vez para quitarlo (se borran sus sellos)';return}
   DB.ninos.splice(DB.activo,1);DB.activo=0;st=DB.ninos[0];save();fillPerfil();render()};
 const PL=[...new Set(PAR.map(([t,n])=>n.replace(/^Parroquia /,'')+' · '+t))];
