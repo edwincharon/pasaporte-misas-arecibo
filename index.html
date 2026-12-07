@@ -108,6 +108,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 <button class="btn" type="button" id="icsBtn">Añadir las misas a mi calendario</button>
 <p class="hint">Tu teléfono te avisará la noche antes de cada domingo y celebración.</p>
 <button class="btn ghost" type="button" id="certBtn">Ver mi certificado</button>
+<p class="hint" id="certHint"></p>
 </div></div>
 <div class="sec"><h2>Mi camino por el año litúrgico</h2><div class="bars" id="bars"></div></div>
 <div class="sec"><h2>Mis datos</h2>
@@ -365,6 +366,7 @@ async function codeFor(id,secret){
 }
 async function okCode(id,c){return CHK[id]&&(await sha('chk|'+id+'|'+c)).slice(0,24)===CHK[id]}
 
+const CERT_MIN=27;
 const NIVELES=[['Peregrino',10,'10'],['Discípulo',20,'20'],['Apóstol',30,'30']];
 const ESPECIALES=[['Cuaresma completa','40',ITEMS.filter(i=>i.g==='dom'&&i.s==='Cuaresma').map(i=>i.id)],['Semana Santa completa','SS',ITEMS.filter(i=>i.g==='ss').map(i=>i.id)],['Nueve Aguinaldos','9',ITEMS.filter(i=>i.g==='agu').map(i=>i.id)]];
 const ganadas=()=>ESPECIALES.filter(([,,L])=>L.every(id=>st.sellos[id])).map(x=>x[0]);
@@ -374,6 +376,8 @@ function render(){
   $('#ringArc').setAttribute('stroke-dasharray',(327*n/52).toFixed(1)+' 327');$('#ringArc').style.opacity=n?1:0;
   $('#meds2').innerHTML=ESPECIALES.map(([nm,ic,L])=>{const k=L.filter(id=>st.sellos[id]).length,ok=k===L.length;return `<div class="med${ok?' ok':''}"><i>${ic}</i><b>${nm}</b><span>${ok?'¡Ganada!':k+' de '+L.length}</span></div>`}).join('');
   kidsUI();grupoKid();
+  {const n=Object.keys(st.sellos).length,f=CERT_MIN-n;$('#certBtn').textContent=f>0?'🔒 Certificado: te faltan '+f+(f===1?' misa':' misas'):'Ver mi certificado';
+   $('#certHint').textContent=f>0?'El certificado se abre cuando llegues a '+CERT_MIN+' misas. Llevas '+n+'.':'¡Lo lograste! Ya puedes descargar tu certificado.'}
   $('#meds').innerHTML=NIVELES.map(([nm,m,ic])=>{const ok=tot>=m;return `<div class="med${ok?' ok':''}"><i>${ic}</i><b>${nm}</b><span>${ok?'¡Ganada!':'Faltan '+(m-tot)}</span></div>`}).join('');
   const nom=(st.perfil.nombre||'').trim();
   $('#coverTitle').textContent=nom?'¡Hola, '+nom+'!':'¡Bienvenido, peregrino!';
@@ -516,7 +520,7 @@ function pdfDeCanvas(c){
   const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
   return new Blob([u],{type:'application/pdf'})}
 function wrapTxt(x,t,cx,y,maxW,lh){const w=t.split(' ');let line='';for(const p of w){const tt=line?line+' '+p:p;if(x.measureText(tt).width>maxW&&line){x.fillText(line,cx,y);y+=lh;line=p}else line=tt}if(line)x.fillText(line,cx,y);return y}
-$('#certBtn').onclick=async()=>{try{await document.fonts.ready}catch(e){}
+$('#certBtn').onclick=async()=>{const n0=Object.keys(st.sellos).length;if(n0<CERT_MIN){const f=CERT_MIN-n0;$('#certHint').textContent='Todavía no. Te '+(f===1?'falta 1 misa':'faltan '+f+' misas')+' para llegar a '+CERT_MIN+'. ¡Tú puedes!';return}try{await document.fonts.ready}catch(e){}
   const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
   x.fillStyle='#FAF4E6';x.fillRect(0,0,1080,1350);x.strokeStyle='#1F3A5F';x.lineWidth=16;x.strokeRect(40,40,1000,1270);x.strokeStyle='#C9A227';x.lineWidth=4;x.strokeRect(70,70,940,1210);
   try{x.drawImage($('#escudo'),445,105,190,209)}catch(e){}
