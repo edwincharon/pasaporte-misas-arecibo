@@ -58,7 +58,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 .cover h2{font-size:24px}
 .cover p{margin:6px 0 0;font-size:15px;color:#DCD3BF}
 .sec{margin-top:26px}
-.sec>h2{font-size:22px;color:var(--navy);border-bottom:3px solid #C9A227;padding-bottom:6px;margin-bottom:12px}
+.sec>h2,.ppd>summary h2{font-size:22px;color:var(--navy);border-bottom:3px solid #C9A227;padding-bottom:6px;margin-bottom:12px}
 .next{background:var(--card);border:1.5px solid var(--navy);border-left:10px solid var(--lc);border-radius:14px;padding:16px;display:grid;gap:8px}
 .next .k{font-size:13px;font-weight:800;color:var(--navy)}
 .next h3{font-size:20px}
@@ -83,6 +83,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 #next h3,.cover h2{text-transform:none;letter-spacing:0}
 #perfil>label{text-transform:uppercase;letter-spacing:.02em}
 .parte{padding:14px 0;border-bottom:1px solid var(--line)}.parte:first-child{padding-top:4px}.parte:last-child{border-bottom:0}
+.ppd>summary{list-style:none;cursor:pointer}.ppd>summary::-webkit-details-marker{display:none}.ppd>summary h2{display:flex;justify-content:space-between;align-items:center}.ppd>summary h2::after{content:'–';color:var(--gold);font-size:26px;line-height:1}.ppd:not([open])>summary h2::after{content:'+'}
 .pp-wrap{margin:0 -16px}.pp{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 12px;scrollbar-width:none}.pp::-webkit-scrollbar{display:none}
 .pg{flex:0 0 86%;scroll-snap-align:center;min-height:430px;border-radius:14px;background:#FFFDF7;border:1.5px solid #E6D9B8;box-shadow:0 6px 18px rgba(31,58,95,.12);padding:18px 16px;position:relative;display:flex;flex-direction:column}
 .pg::before{content:"";position:absolute;inset:7px;border:1px solid #E9DDBF;border-radius:9px;pointer-events:none}
@@ -186,11 +187,11 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 .stamp.ok{border:3px double var(--red);color:var(--red);font:800 11px/1.1 Nunito,sans-serif;transform:rotate(-12deg);background:color-mix(in srgb,var(--red) 8%,transparent)}
 </style>
 <section class="view" id="v-pasaporte">
-<div class="sec" style="margin-top:0"><h2>MI PASAPORTE</h2>
+<details class="sec ppd" id="ppD" open style="margin-top:0"><summary><h2>MI PASAPORTE</h2></summary>
 <div class="pp-wrap"><div class="pp" id="pp" tabindex="0" aria-label="Páginas del pasaporte"></div></div>
 <div class="pp-nav"><button type="button" class="pp-b" id="ppPrev" aria-label="Página anterior">‹</button><span id="ppNum" class="hint"></span><button type="button" class="pp-b" id="ppNext" aria-label="Página siguiente">›</button></div>
 <input type="file" id="ppFoto" accept="image/*" hidden>
-</div>
+</details>
 <h2 style="font-size:20px;margin:22px 0 10px;color:var(--navy)">SELLAR UNA MISA</h2>
 <div class="chips" role="group" aria-label="Secciones">
 <button class="chip" data-g="dom" aria-pressed="true">Domingos</button>
@@ -471,6 +472,7 @@ function ppNum(){const pp=$('#pp'),pg=pp.children,w=pg[0]?pg[0].offsetWidth+14:1
 $('#pp').addEventListener('scroll',()=>{clearTimeout(window.__ppt);window.__ppt=setTimeout(ppNum,80)});
 $('#pp').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)abrir(b.dataset.open)});
 const ppGo=d=>{const pp=$('#pp'),w=pp.children[0].offsetWidth+14;pp.scrollBy({left:d*w,behavior:'smooth'})};
+$('#ppD').addEventListener('toggle',ppNum);
 $('#ppPrev').onclick=()=>ppGo(-1);$('#ppNext').onclick=()=>ppGo(1);
 $('#ppFoto').onchange=async()=>{const f=$('#ppFoto').files[0];if(!f)return;const img=new Image();img.src=URL.createObjectURL(f);await img.decode().catch(()=>{});
   const c=document.createElement('canvas');c.width=240;c.height=300;const x=c.getContext('2d'),r=Math.max(240/img.width,300/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(240-w)/2,(300-h)/2,w,h);
