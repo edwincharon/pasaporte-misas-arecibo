@@ -101,6 +101,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px}
 .sring small{display:block;margin:0;color:inherit;font:800 8.5px/1 Nunito,sans-serif;letter-spacing:.04em}.sring.on b{display:block;font:800 17px/1 Fraunces,Georgia,serif}
 .sl span{font-size:10.5px;line-height:1.2;text-align:center;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
 .pp-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:2px}.pp-b{width:44px;height:44px;border-radius:50%;border:2px solid var(--navy);background:transparent;color:var(--navy);font-size:24px;line-height:1;cursor:pointer}
+.mdet>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}.mdet>summary::-webkit-details-marker{display:none}.mdet>summary em{font-style:normal;font-weight:700;color:var(--soft);font-size:13px;margin-left:auto}.mdet>summary::after{content:'–';color:var(--gold);font-size:22px;margin-left:12px;line-height:1}.mdet:not([open])>summary::after{content:'+'}.mdet[open]>summary{margin-bottom:8px}
 .kids{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .kid{border:2px solid var(--navy);background:transparent;color:var(--navy);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:800;font-size:14px}
 .kid[aria-pressed=true]{background:#C9A227;border-color:#C9A227;color:#1F3A5F}
@@ -486,14 +487,17 @@ $('#ppFoto').onchange=async()=>{const f=$('#ppFoto').files[0];if(!f)return;const
   const c=document.createElement('canvas');c.width=240;c.height=300;const x=c.getContext('2d'),r=Math.max(240/img.width,300/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(240-w)/2,(300-h)/2,w,h);
   st.perfil.foto=c.toDataURL('image/jpeg',.8);save();pasaporteUI();$('#ppFoto').value=''};
 
+let mesAbierto=null;
 function lista(){
-  const L=ITEMS.filter(i=>i.g===grupo);let m=-1,h='';
-  for(const i of L){
-    const mm=pd(i.f).getMonth();if(mm!==m){m=mm;h+=`<div class="month">${MES[mm].toUpperCase()} 2027</div>`}
-    const s=st.sellos[i.id];
-    h+=`<button class="it" style="--lc:${COL[i.c][0]}" data-open="${i.id}"><span><span class="d">${esc(fecha(i.f)).toUpperCase()}</span><span class="n" style="display:block">${esc(i.n)}</span><span class="s">${esc(i.s)} · ${COL[i.c][1]}</span></span><span class="stamp${s?' ok':''}">${s?'SELLADO<br>'+esc((s.p||'').slice(0,12)):'Sin sello'}</span></button>`;
-  }
+  const L=ITEMS.filter(i=>i.g===grupo),by=new Map();for(const i of L){const mm=pd(i.f).getMonth();if(!by.has(mm))by.set(mm,[]);by.get(mm).push(i)}
+  if(!mesAbierto)mesAbierto={};
+  if(!(grupo in mesAbierto)){const hoy=new Date(),ms=[...by.keys()];let def=ms.find(m=>m>=(hoy.getFullYear()<2027?0:hoy.getFullYear()>2027?12:hoy.getMonth()));if(def===undefined)def=ms[ms.length-1];mesAbierto[grupo]=new Set([def])}
+  const A=mesAbierto[grupo];let h='';
+  for(const[mm,its]of by){const k=its.filter(i=>st.sellos[i.id]).length;
+    h+=`<details class="mdet" data-m="${mm}"${A.has(mm)?' open':''}><summary class="month"><span>${MES[mm].toUpperCase()} 2027</span><em>${k} de ${its.length}</em></summary>`+its.map(i=>{const s=st.sellos[i.id];
+    return `<button class="it" style="--lc:${COL[i.c][0]}" data-open="${i.id}"><span><span class="d">${esc(fecha(i.f)).toUpperCase()}</span><span class="n" style="display:block">${esc(i.n)}</span><span class="s">${esc(i.s)} · ${COL[i.c][1]}</span></span><span class="stamp${s?' ok':''}">${s?'SELLADO<br>'+esc((s.p||'').slice(0,12)):'Sin sello'}</span></button>`}).join('')+'</details>'}
   $('#lista').innerHTML=h;
+  $('#lista').querySelectorAll('.mdet').forEach(d=>d.addEventListener('toggle',()=>{const m=+d.dataset.m;if(d.open)A.add(m);else A.delete(m)}));
 }
 
 const hoyId=()=>{const d=new Date();return 'v'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')};
